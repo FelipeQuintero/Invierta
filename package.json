@@ -11,12 +11,13 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
+    "@astrojs/cloudflare": "15.0.0",
     "@astrojs/node": "^11.1.14",
     "@astrojs/react": "^7.1.9",
     "@tailwindcss/vite": "^4.1.18",
     "@types/react": "^19.2.10",
     "@types/react-dom": "^19.2.3",
-    "astro": "^7.4.13",
+    "astro": "^7.5.2",
     "drizzle-orm": "^0.45.2",
     "fuse.js": "^7.1.0",
     "ioredis": "^5.10.0",
@@ -30,6 +31,7 @@
   "devDependencies": {
     "@playwright/test": "^1.58.2",
     "@types/pg": "^8.18.0",
-    "drizzle-kit": "^0.31.9"
+    "drizzle-kit": "^0.31.9",
+    "wrangler": "4.174.0"
   }
 }
