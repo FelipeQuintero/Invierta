@@ -31,3 +31,10 @@ npm-debug.log*
 CLAUDE.md
 AGENTS.md
 .playwright-mcp/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example
+.cloudflare/

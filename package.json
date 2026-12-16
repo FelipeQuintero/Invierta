@@ -7,7 +7,9 @@
     "build": "astro build",
     "start": "node ./dist/server/entry.mjs",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "build:cloudflare": "DEPLOY_TARGET=cloudflare astro build",
+    "cf:typegen": "cf workers types"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
@@ -29,8 +31,10 @@
     "typescript": "^5.9.3"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "2.1.0",
     "@playwright/test": "^1.58.2",
     "@types/pg": "^8.18.0",
+    "cf": "1.1.0",
     "drizzle-kit": "^0.31.9",
     "wrangler": "4.174.0"
   }

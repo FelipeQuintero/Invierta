@@ -1,0 +1,29 @@
+// Configuración de Wrangler para el Worker "invierta".
+//
+// La configuración principal está en cloudflare.config.ts: es la que lee
+// @astrojs/cloudflare 15 al compilar y la que usa `cf deploy` al desplegar.
+// Este archivo existe por dos motivos:
+//   1. Que Wrangler encuentre una configuración y no ejecute su autoconfiguración
+//      (`astro add cloudflare`), que es lo que rompió el deploy anterior.
+//   2. Poder probar en local el Worker ya compilado con `npx wrangler dev`
+//      (después de `DEPLOY_TARGET=cloudflare npm run build`).
+// Mantén name, compatibility_date, compatibility_flags y los bindings iguales a
+// cloudflare.config.ts.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "invierta",
+  "compatibility_date": "2026-12-10",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "main": ".cloudflare/output/v1/workers/default/bundle/entry.mjs",
+  "assets": {
+    "directory": ".cloudflare/output/v1/workers/default/assets",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash"
+  },
+  "kv_namespaces": [
+    { "binding": "SESSION" },
+    { "binding": "CACHE" }
+  ],
+  "triggers": { "crons": ["0 8 * * *"] }
+}

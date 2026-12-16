@@ -5,9 +5,23 @@ import tailwindcss from '@tailwindcss/vite';
 import node from '@astrojs/node';
 import { fileURLToPath } from 'node:url';
 
-// Código específico de la plataforma (variables de entorno, conexión a
+// El mismo código se despliega en dos sitios:
+// - Railway (por defecto): adaptador Node en modo standalone, como siempre.
+// - Cloudflare Workers: con DEPLOY_TARGET=cloudflare en el build (Workers Builds).
+const isCloudflare = process.env.DEPLOY_TARGET === 'cloudflare';
+
+// El adaptador de Cloudflare solo se carga cuando hace falta, para que el build
+// de Railway no dependa de él. El sitio no usa astro:assets, así que no se pide
+// el binding de Cloudflare Images.
+const adapter = isCloudflare
+  ? (await import('@astrojs/cloudflare')).default({ imageService: 'passthrough' })
+  : node({ mode: 'standalone' });
+
+// Código específico de cada plataforma (variables de entorno, conexión a
 // PostgreSQL y caché remota). Ver src/platform/.
-const platformModule = fileURLToPath(new URL('./src/platform/node.ts', import.meta.url));
+const platformModule = fileURLToPath(
+  new URL(isCloudflare ? './src/platform/cloudflare.ts' : './src/platform/node.ts', import.meta.url)
+);
 
 // https://astro.build/config
 export default defineConfig({
@@ -25,9 +39,7 @@ export default defineConfig({
       },
     },
   },
-  adapter: node({
-    mode: 'standalone'
-  }),
+  adapter,
   security: {
     checkOrigin: false
   }

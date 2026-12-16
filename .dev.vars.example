@@ -1,0 +1,19 @@
+# Variables para probar el Worker en local con `npx wrangler dev`.
+# Copia este archivo a .dev.vars (está en .gitignore) y completa los valores.
+# En producción se configuran como secretos en el panel de Cloudflare.
+
+# PostgreSQL (si no se usa el binding HYPERDRIVE)
+DATABASE_URL=postgres://user:password@127.0.0.1:5432/db
+
+ADMIN_TOKEN=change-me-super-secret-token
+SIMI_API_KEY=
+SIMI_SYNC_TOKEN=change-me
+
+# En local conviene apuntar los webhooks a una URL que no exista para no
+# enviar leads de prueba al CRM.
+GHL_WEBHOOK_RENTAR_COMPRAR=http://127.0.0.1:9/no-enviar
+GHL_WEBHOOK_CONSIGNAR_AVALUAR=http://127.0.0.1:9/no-enviar
+GHL_WEBHOOK_CONSTRUCTOR_INVERSIONISTA=http://127.0.0.1:9/no-enviar
+GHL_WEBHOOK_CREDITO_EXTERIOR=http://127.0.0.1:9/no-enviar
+GHL_WEBHOOK_CREDITO_HIPOTECARIO=http://127.0.0.1:9/no-enviar
+GHL_WEBHOOK_PROPIETARIO_ARRENDATARIO=http://127.0.0.1:9/no-enviar
