@@ -51,10 +51,11 @@ export default defineConfig({
 				})
 				: undefined,
 			// Sesiones de Astro (reemplaza el almacenamiento en archivos del adaptador Node).
-			// Sin ID: Wrangler crea el namespace automáticamente en el primer deploy.
-			SESSION: bindings.kv(),
-			// Caché de propiedades (reemplaza Redis en Workers). Se crea automáticamente.
-			CACHE: bindings.kv(),
+			// Namespace KV existente "invierta-session".
+			SESSION: bindings.kv({ id: "8430985108944f17a367a929336dc161" }),
+			// Caché de propiedades (reemplaza Redis en Workers).
+			// Namespace KV existente "invierta-cache".
+			CACHE: bindings.kv({ id: "e3accc3c767b491691f81a55b5ba33da" }),
 		},
 		triggers: [
 			// 08:00 UTC = 03:00 en Colombia.

@@ -110,8 +110,8 @@ Diferencias con Railway, resueltas en [`src/platform/`](./src/platform):
 
 - **Variables y secretos:** se leen en tiempo de ejecución con `getEnv()` ([`src/lib/env.ts`](./src/lib/env.ts)), no con `import.meta.env`, porque Astro incrusta en el build los valores de `import.meta.env`. Solo los datos públicos del sitio (`SITE_URL`, `SITE_NAME`, `WHATSAPP_NUMBER`, `PUBLIC_GOOGLE_MAPS_API_KEY`) siguen saliendo del build.
 - **PostgreSQL:** por Hyperdrive (binding `HYPERDRIVE`) o, si no hay, directo con `DATABASE_URL`. Se abre un pool por petición, porque Workers no permite reutilizar conexiones entre peticiones.
-- **Caché:** Workers KV (binding `CACHE`) en lugar de Redis.
-- **Sesiones de Astro:** Workers KV (binding `SESSION`).
+- **Caché:** Workers KV (binding `CACHE`, namespace `invierta-cache`) en lugar de Redis.
+- **Sesiones de Astro:** Workers KV (binding `SESSION`, namespace `invierta-session`).
 - **Sincronización diaria con SIMI:** Cron Trigger a las 08:00 UTC ([`src/worker.ts`](./src/worker.ts)) en lugar de `setInterval`.
 
 Prueba local del Worker:

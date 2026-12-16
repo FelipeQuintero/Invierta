@@ -22,8 +22,8 @@
     "html_handling": "drop-trailing-slash"
   },
   "kv_namespaces": [
-    { "binding": "SESSION" },
-    { "binding": "CACHE" }
+    { "binding": "SESSION", "id": "8430985108944f17a367a929336dc161" },
+    { "binding": "CACHE", "id": "e3accc3c767b491691f81a55b5ba33da" }
   ],
   "triggers": { "crons": ["0 8 * * *"] }
 }
