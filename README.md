@@ -10,14 +10,14 @@ Producción: **https://www.invierta.com.co**
 
 | Capa | Tecnología |
 |---|---|
-| Framework | Astro 5 (SSR con adaptador Node) |
+| Framework | Astro 7 (SSR con adaptador Node o Cloudflare) |
 | Islas interactivas | React 19 |
 | Estilos | Tailwind CSS 4 |
 | Base de datos | PostgreSQL 17 + Drizzle ORM |
 | Caché | Redis |
 | Mapas | Leaflet + OpenStreetMap |
 | Street View | Google Maps Embed API |
-| Hosting | Railway |
+| Hosting | Railway y Cloudflare Workers |
 
 ## Cómo funciona
 
@@ -88,7 +88,39 @@ La configuración del sitio (nombre, teléfono, redes, correo) está centralizad
 
 ## Despliegue
 
-Railway despliega automáticamente cada push a `main`. El build es `npm run build` y el arranque `npm run start`; Railway asigna el puerto por la variable `PORT`.
+El mismo código se despliega en dos sitios. El adaptador se elige en el build con la variable `DEPLOY_TARGET` (ver [`astro.config.mjs`](./astro.config.mjs)).
+
+### Railway (Node)
+
+Railway despliega automáticamente cada push a `main`. El build es `npm run build` y el arranque `npm run start`; Railway asigna el puerto por la variable `PORT`. Sin `DEPLOY_TARGET` se usa `@astrojs/node` en modo standalone.
+
+### Cloudflare Workers (Worker `invierta`)
+
+Con `DEPLOY_TARGET=cloudflare` se usa `@astrojs/cloudflare`. La configuración del Worker está en [`cloudflare.config.ts`](./cloudflare.config.ts); [`wrangler.jsonc`](./wrangler.jsonc) existe para que Wrangler no se autoconfigure y para probar en local.
+
+| Workers Builds | Valor |
+|---|---|
+| Build command | `npm run build` |
+| Deploy command | `npx cf deploy --prebuilt` |
+| Variables de build | `DEPLOY_TARGET=cloudflare`, `HYPERDRIVE_ID` (opcional), `SITE_URL`, `SITE_NAME`, `WHATSAPP_NUMBER`, `PUBLIC_GOOGLE_MAPS_API_KEY` |
+
+`@astrojs/cloudflare` 15 genera la salida en `.cloudflare/output` (formato de la CLI `cf`). `wrangler deploy` se niega a desplegar esa salida, por eso el deploy se hace con `cf deploy --prebuilt`.
+
+Diferencias con Railway, resueltas en [`src/platform/`](./src/platform):
+
+- **Variables y secretos:** se leen en tiempo de ejecución con `getEnv()` ([`src/lib/env.ts`](./src/lib/env.ts)), no con `import.meta.env`, porque Astro incrusta en el build los valores de `import.meta.env`. Solo los datos públicos del sitio (`SITE_URL`, `SITE_NAME`, `WHATSAPP_NUMBER`, `PUBLIC_GOOGLE_MAPS_API_KEY`) siguen saliendo del build.
+- **PostgreSQL:** por Hyperdrive (binding `HYPERDRIVE`) o, si no hay, directo con `DATABASE_URL`. Se abre un pool por petición, porque Workers no permite reutilizar conexiones entre peticiones.
+- **Caché:** Workers KV (binding `CACHE`) en lugar de Redis.
+- **Sesiones de Astro:** Workers KV (binding `SESSION`).
+- **Sincronización diaria con SIMI:** Cron Trigger a las 08:00 UTC ([`src/worker.ts`](./src/worker.ts)) en lugar de `setInterval`.
+
+Prueba local del Worker:
+
+```bash
+cp .dev.vars.example .dev.vars   # completar los valores
+npm run build:cloudflare
+npx wrangler dev                 # http://localhost:8787
+```
 
 ## Documentación adicional
 
