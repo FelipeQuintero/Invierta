@@ -1,3 +1,5 @@
+import { getEnvTrimmed } from './env';
+
 interface RateLimitOptions {
   key: string;
   maxRequests: number;
@@ -12,7 +14,7 @@ interface RateLimitEntry {
 const rateLimitStore = new Map<string, RateLimitEntry>();
 
 function getEnv(name: string): string {
-  return (import.meta.env[name] || process.env[name] || '').trim();
+  return getEnvTrimmed(name);
 }
 
 function parsePositiveInt(raw: string, fallback: number): number {

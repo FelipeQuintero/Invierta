@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { syncSimiPropertiesToDb } from '../../../lib/simi';
+import { getEnv } from '../../../lib/env';
 import type { OperationType, PropertyType, PropertyFilters } from '../../../lib/types';
 
 export const prerender = false;
@@ -28,7 +29,7 @@ function parseFilters(url: URL): PropertyFilters {
 }
 
 export const POST: APIRoute = async ({ request }) => {
-  const syncToken = import.meta.env.SIMI_SYNC_TOKEN;
+  const syncToken = getEnv('SIMI_SYNC_TOKEN');
   if (syncToken) {
     const token = request.headers.get('x-sync-token');
     if (token !== syncToken) return unauthorized();

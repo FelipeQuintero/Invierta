@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { db, schema } from '../../../db';
 import { eq, or } from 'drizzle-orm';
+import { getEnv } from '../../../lib/env';
 
 export const prerender = false;
 
@@ -97,17 +98,17 @@ export const POST: APIRoute = async ({ request }) => {
 
     // Route to GHL webhook by solicitud_type — one workflow per type
     const GHL_WEBHOOK_BY_TYPE: Record<string, string | undefined> = {
-      'Rentar o Comprar': import.meta.env.GHL_WEBHOOK_RENTAR_COMPRAR
+      'Rentar o Comprar': getEnv('GHL_WEBHOOK_RENTAR_COMPRAR')
         || 'https://services.leadconnectorhq.com/hooks/8kbdbM2PqR4rZqVDL126/webhook-trigger/278b7b4a-c3be-4fc1-b4b8-5b6fa76f7b7f',
-      'Consignar o Avaluar': import.meta.env.GHL_WEBHOOK_CONSIGNAR_AVALUAR
+      'Consignar o Avaluar': getEnv('GHL_WEBHOOK_CONSIGNAR_AVALUAR')
         || 'https://services.leadconnectorhq.com/hooks/8kbdbM2PqR4rZqVDL126/webhook-trigger/Mu73zkbgOPHUQF4xW9Uu',
-      'Constructor o Inversionista': import.meta.env.GHL_WEBHOOK_CONSTRUCTOR_INVERSIONISTA
+      'Constructor o Inversionista': getEnv('GHL_WEBHOOK_CONSTRUCTOR_INVERSIONISTA')
         || 'https://services.leadconnectorhq.com/hooks/8kbdbM2PqR4rZqVDL126/webhook-trigger/o6QQhqdt3PqSns8oOo48',
-      'Crédito Exterior': import.meta.env.GHL_WEBHOOK_CREDITO_EXTERIOR
+      'Crédito Exterior': getEnv('GHL_WEBHOOK_CREDITO_EXTERIOR')
         || 'https://services.leadconnectorhq.com/hooks/8kbdbM2PqR4rZqVDL126/webhook-trigger/MhwT1puagaBJw2UjfpNy',
-      'Crédito Hipotecario': import.meta.env.GHL_WEBHOOK_CREDITO_HIPOTECARIO
+      'Crédito Hipotecario': getEnv('GHL_WEBHOOK_CREDITO_HIPOTECARIO')
         || 'https://services.leadconnectorhq.com/hooks/8kbdbM2PqR4rZqVDL126/webhook-trigger/35o65Nju0B37wyEAD8sC',
-      'Propietario o Arrendatario': import.meta.env.GHL_WEBHOOK_PROPIETARIO_ARRENDATARIO
+      'Propietario o Arrendatario': getEnv('GHL_WEBHOOK_PROPIETARIO_ARRENDATARIO')
         || 'https://services.leadconnectorhq.com/hooks/8kbdbM2PqR4rZqVDL126/webhook-trigger/lDQ7HirZo3G2dylWI4j2',
     };
 

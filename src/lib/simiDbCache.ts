@@ -1,11 +1,11 @@
 import { and, asc, desc, eq, gte, ilike, lte, notInArray, or, sql } from 'drizzle-orm';
 import { db, schema } from '../db';
+import { hasDatabase as platformHasDatabase } from '#platform';
+import { getEnv } from './env';
 import type { Property, PropertyFilters } from './types';
 
-const enabled = import.meta.env.SIMI_DB_CACHE_ENABLED !== 'false';
-
 function hasDatabase(): boolean {
-  return enabled && Boolean(process.env.DATABASE_URL);
+  return getEnv('SIMI_DB_CACHE_ENABLED') !== 'false' && platformHasDatabase();
 }
 
 function toProperty(row: { payload: unknown }): Property {

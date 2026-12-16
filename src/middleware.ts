@@ -1,4 +1,5 @@
 import type { MiddlewareHandler } from 'astro';
+import { runInRequestScope } from '#platform';
 import { checkRateLimit, getAdminRateLimitConfig } from './lib/rateLimit';
 import {
   getAdminAuthState,
@@ -48,7 +49,7 @@ function getClientIp(request: Request): string {
   return 'unknown';
 }
 
-export const onRequest: MiddlewareHandler = async (context, next) => {
+const handleRequest: MiddlewareHandler = async (context, next) => {
   const { url, request, cookies } = context;
 
   if (!isProtectedPath(url.pathname)) return next();
@@ -81,3 +82,8 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
   const nextParam = encodeURIComponent(url.pathname);
   return new Response(null, { status: 302, headers: { Location: `/admin/login?next=${nextParam}` } });
 };
+
+// En Cloudflare Workers cada petición tiene su propio ámbito (conexiones a
+// PostgreSQL por petición). En Railway runInRequestScope no hace nada.
+export const onRequest: MiddlewareHandler = (context, next) =>
+  runInRequestScope(() => handleRequest(context, next));

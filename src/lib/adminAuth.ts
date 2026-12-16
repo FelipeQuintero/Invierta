@@ -1,5 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import type { AstroCookies } from 'astro';
+import { getEnvTrimmed } from './env';
 
 const ADMIN_TOKEN_COOKIE_NAME = 'admin_token';
 
@@ -13,7 +14,7 @@ export interface AdminAuthState {
 }
 
 function getEnv(name: string): string {
-  return (import.meta.env[name] || process.env[name] || '').trim();
+  return getEnvTrimmed(name);
 }
 
 function getConfiguredAdminToken(): string {

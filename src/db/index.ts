@@ -1,10 +1,6 @@
-import { drizzle } from 'drizzle-orm/node-postgres';
-import pg from 'pg';
 import * as schema from './schema';
+import { db } from '#platform';
 
-const pool = new pg.Pool({
-  connectionString: process.env.DATABASE_URL,
-});
-
-export const db = drizzle(pool, { schema });
-export { schema };
+// La conexión depende de la plataforma (src/platform/): en Railway es un
+// pg.Pool global; en Cloudflare Workers, un pool por petición (Hyperdrive).
+export { db, schema };

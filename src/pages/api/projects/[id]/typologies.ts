@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { and, eq } from 'drizzle-orm';
 import { db, schema } from '../../../../db';
+import { getEnvTrimmed } from '../../../../lib/env';
 
 export const prerender = false;
 
@@ -34,7 +35,7 @@ function getBearerToken(request: Request): string {
 }
 
 function isAuthorized(request: Request): boolean {
-  const envToken = (import.meta.env.ADMIN_TOKEN || '').trim();
+  const envToken = getEnvTrimmed('ADMIN_TOKEN');
   if (!envToken) return false;
   return getBearerToken(request) === envToken;
 }

@@ -3,6 +3,11 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import node from '@astrojs/node';
+import { fileURLToPath } from 'node:url';
+
+// Código específico de la plataforma (variables de entorno, conexión a
+// PostgreSQL y caché remota). Ver src/platform/.
+const platformModule = fileURLToPath(new URL('./src/platform/node.ts', import.meta.url));
 
 // https://astro.build/config
 export default defineConfig({
@@ -13,7 +18,12 @@ export default defineConfig({
     '/publica/arriendo': { status: 301, destination: '/publica' },
   },
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
+    resolve: {
+      alias: {
+        '#platform': platformModule,
+      },
+    },
   },
   adapter: node({
     mode: 'standalone'

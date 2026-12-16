@@ -1,4 +1,5 @@
-import Redis from 'ioredis';
+import { getRemoteCache } from '#platform';
+import { getEnv } from './env';
 
 type CacheValue = string;
 
@@ -19,14 +20,10 @@ export interface CacheReadResult<T> {
   freshUntil: number;
 }
 
-const REDIS_URL = import.meta.env.REDIS_URL || import.meta.env.REDIS;
-const REDIS_PREFIX = import.meta.env.REDIS_CACHE_PREFIX || 'invierta';
-const REDIS_RETRY_COOLDOWN_MS = 60_000;
+// Prefijo de las claves en la caché remota (Redis en Railway, KV en Cloudflare).
+const REDIS_PREFIX = getEnv('REDIS_CACHE_PREFIX') || 'invierta';
 const DEFAULT_TTL_SECONDS = 300;
 const DEFAULT_STALE_TTL_SECONDS = 900;
-
-let redisClient: Redis | null = null;
-let redisDisabledUntil = 0;
 
 const memoryCache = new Map<string, MemoryEntry>();
 
@@ -86,45 +83,20 @@ function decodeCachePayload<T>(serialized: string): CacheEnvelope<T> | null {
   }
 }
 
-function getRedisClient(): Redis | null {
-  if (!REDIS_URL) return null;
-  if (now() < redisDisabledUntil) return null;
-
-  if (!redisClient) {
-    redisClient = new Redis(REDIS_URL, {
-      lazyConnect: true,
-      enableOfflineQueue: false,
-      connectTimeout: 2000,
-      maxRetriesPerRequest: 1,
-    });
-
-    redisClient.on('error', () => {
-      redisDisabledUntil = now() + REDIS_RETRY_COOLDOWN_MS;
-    });
-  }
-
-  return redisClient;
-}
-
 async function readSerializedCache(key: string): Promise<CacheValue | null> {
   const fromMemory = memoryGet(key);
   if (fromMemory) {
     return fromMemory;
   }
 
-  const client = getRedisClient();
-  if (!client) return null;
+  const remote = getRemoteCache();
+  if (!remote) return null;
 
-  try {
-    const value = await client.get(getRedisKey(key));
-    if (!value) return null;
-    // Keep a short L1 copy to reduce Redis roundtrips on hot keys.
-    memorySet(key, value, 30);
-    return value;
-  } catch {
-    redisDisabledUntil = now() + REDIS_RETRY_COOLDOWN_MS;
-    return null;
-  }
+  const value = await remote.get(getRedisKey(key));
+  if (!value) return null;
+  // Keep a short L1 copy to reduce Redis roundtrips on hot keys.
+  memorySet(key, value, 30);
+  return value;
 }
 
 export async function readCacheEntry<T>(key: string): Promise<CacheReadResult<T> | null> {
@@ -166,12 +138,8 @@ export async function writeCache<T>(
   const serialized = JSON.stringify(envelope);
   memorySet(key, serialized, Math.max(30, storageTtl));
 
-  const client = getRedisClient();
-  if (!client) return;
+  const remote = getRemoteCache();
+  if (!remote) return;
 
-  try {
-    await client.set(getRedisKey(key), serialized, 'EX', storageTtl);
-  } catch {
-    redisDisabledUntil = now() + REDIS_RETRY_COOLDOWN_MS;
-  }
+  await remote.set(getRedisKey(key), serialized, storageTtl);
 }

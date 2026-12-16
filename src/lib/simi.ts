@@ -1,6 +1,8 @@
 import type { Property, PropertyFilters, Agent, PropertyType, OperationType, PropertyTag } from './types';
 import { getMockProperties, getMockPropertyById } from './mockData';
 import { readCacheEntry, writeCache } from './serverCache';
+import { supportsBackgroundTasks } from '#platform';
+import { getEnv } from './env';
 import {
   deactivateMissingPropertiesFromSync,
   getPropertiesFromDb,
@@ -8,8 +10,8 @@ import {
   upsertPropertiesToDb,
 } from './simiDbCache';
 
-const SIMI_API_URL = import.meta.env.SIMI_API_URL || 'http://simi-api.com/ApiSimiweb/response';
-const SIMI_API_KEY = import.meta.env.SIMI_API_KEY;
+const SIMI_API_URL = getEnv('SIMI_API_URL') || 'http://simi-api.com/ApiSimiweb/response';
+const SIMI_API_KEY = getEnv('SIMI_API_KEY');
 
 const useMock = !SIMI_API_KEY;
 
@@ -240,16 +242,16 @@ const PROPERTY_TYPE_ID_MAP: Record<PropertyType, number[]> = {
 const CITY_CACHE_TTL = 24 * 60 * 60 * 1000;
 const MAX_PAGES = 100;
 const PAGE_BATCH_SIZE = 5;
-const parsedPropertiesTtl = Number(import.meta.env.PROPERTIES_CACHE_TTL_SECONDS || '300');
+const parsedPropertiesTtl = Number(getEnv('PROPERTIES_CACHE_TTL_SECONDS') || '300');
 const PROPERTIES_CACHE_TTL_SECONDS =
   Number.isFinite(parsedPropertiesTtl) && parsedPropertiesTtl > 0 ? parsedPropertiesTtl : 300;
-const parsedPropertiesStaleTtl = Number(import.meta.env.PROPERTIES_CACHE_STALE_SECONDS || '900');
+const parsedPropertiesStaleTtl = Number(getEnv('PROPERTIES_CACHE_STALE_SECONDS') || '900');
 const PROPERTIES_CACHE_STALE_SECONDS =
   Number.isFinite(parsedPropertiesStaleTtl) && parsedPropertiesStaleTtl >= 0
     ? parsedPropertiesStaleTtl
     : 900;
-const PROPERTIES_PREWARM_ENABLED = import.meta.env.PROPERTIES_PREWARM_ENABLED !== 'false';
-const parsedPrewarmDelayMs = Number(import.meta.env.PROPERTIES_PREWARM_DELAY_MS || '4000');
+const PROPERTIES_PREWARM_ENABLED = getEnv('PROPERTIES_PREWARM_ENABLED') !== 'false';
+const parsedPrewarmDelayMs = Number(getEnv('PROPERTIES_PREWARM_DELAY_MS') || '4000');
 const PROPERTIES_PREWARM_DELAY_MS =
   Number.isFinite(parsedPrewarmDelayMs) && parsedPrewarmDelayMs >= 0 ? parsedPrewarmDelayMs : 4000;
 const DEFAULT_PREWARM_CITIES = ['Pereira', 'Dosquebradas'];
@@ -583,7 +585,7 @@ async function fetchAndCacheProperties(
 }
 
 function getPrewarmCities(): string[] {
-  const configured = (import.meta.env.PROPERTIES_PREWARM_CITIES || '')
+  const configured = (getEnv('PROPERTIES_PREWARM_CITIES') || '')
     .split(',')
     .map((city) => city.trim())
     .filter(Boolean);
@@ -743,8 +745,13 @@ export async function getProperties(filters?: PropertyFilters): Promise<Property
   return requestPromise;
 }
 
-schedulePropertiesPrewarm();
-scheduleDailySync();
+// En Railway (proceso Node persistente) se programan aquí la precarga y la
+// sincronización diaria. En Cloudflare Workers no hay proceso persistente: la
+// sincronización la dispara un Cron Trigger (ver src/worker.ts).
+if (supportsBackgroundTasks) {
+  schedulePropertiesPrewarm();
+  scheduleDailySync();
+}
 
 export async function syncSimiPropertiesToDb(
   filters?: PropertyFilters

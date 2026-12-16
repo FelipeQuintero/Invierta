@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { getAdminAuthState } from '../../lib/adminAuth';
+import { getEnvTrimmed } from '../../lib/env';
 
 export const prerender = false;
 
@@ -9,7 +10,7 @@ if (!auth.isAuthenticated) {
   return Astro.redirect('/admin/login?next=/admin/projects');
 }
 
-const adminToken = (import.meta.env.ADMIN_TOKEN || '').trim();
+const adminToken = getEnvTrimmed('ADMIN_TOKEN');
 ---
 
 <Layout title="Admin Proyectos | Invierta" description="Gestión de proyectos inmobiliarios">
