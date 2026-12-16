@@ -96,13 +96,13 @@ Railway despliega automáticamente cada push a `main`. El build es `npm run buil
 
 ### Cloudflare Workers (Worker `invierta`)
 
-Con `DEPLOY_TARGET=cloudflare` se usa `@astrojs/cloudflare`. La configuración del Worker está en [`cloudflare.config.ts`](./cloudflare.config.ts); [`wrangler.jsonc`](./wrangler.jsonc) existe para que Wrangler no se autoconfigure y para probar en local.
+Con `DEPLOY_TARGET=cloudflare` se usa `@astrojs/cloudflare`. En Workers Builds se detecta solo con la variable `WORKERS_CI`, que define Cloudflare. La configuración del Worker está en [`cloudflare.config.ts`](./cloudflare.config.ts); [`wrangler.jsonc`](./wrangler.jsonc) existe para que Wrangler no se autoconfigure y para probar en local.
 
 | Workers Builds | Valor |
 |---|---|
 | Build command | `npm run build` |
 | Deploy command | `npx cf deploy --prebuilt` |
-| Variables de build | `DEPLOY_TARGET=cloudflare`, `HYPERDRIVE_ID` (opcional), `SITE_URL`, `SITE_NAME`, `WHATSAPP_NUMBER`, `PUBLIC_GOOGLE_MAPS_API_KEY` |
+| Variables de build | `HYPERDRIVE_ID` (opcional), `SITE_URL`, `SITE_NAME`, `WHATSAPP_NUMBER`, `PUBLIC_GOOGLE_MAPS_API_KEY` |
 
 `@astrojs/cloudflare` 15 genera la salida en `.cloudflare/output` (formato de la CLI `cf`). `wrangler deploy` se niega a desplegar esa salida, por eso el deploy se hace con `cf deploy --prebuilt`.
 

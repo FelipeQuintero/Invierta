@@ -7,8 +7,11 @@ import { fileURLToPath } from 'node:url';
 
 // El mismo código se despliega en dos sitios:
 // - Railway (por defecto): adaptador Node en modo standalone, como siempre.
-// - Cloudflare Workers: con DEPLOY_TARGET=cloudflare en el build (Workers Builds).
-const isCloudflare = process.env.DEPLOY_TARGET === 'cloudflare';
+// - Cloudflare Workers: con DEPLOY_TARGET=cloudflare en el build. En Workers Builds
+//   también se detecta solo, porque Cloudflare define WORKERS_CI en sus builds
+//   (Railway no la define).
+const isCloudflare =
+  process.env.DEPLOY_TARGET === 'cloudflare' || process.env.WORKERS_CI === '1';
 
 // El adaptador de Cloudflare solo se carga cuando hace falta, para que el build
 // de Railway no dependa de él. El sitio no usa astro:assets, así que no se pide
